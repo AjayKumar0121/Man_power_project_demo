@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FireGuard Attendance Tracker</title>
+    <style>
+        /* General styles */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Custom animations for fire extinguisher theme */
+        @keyframes pulse-red-blue {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.5); }
+            100% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        }
+        .animate-pulse-red-blue {
+            animation: pulse-red-blue 2s infinite;
+        }
+
+        /* Hover effect for buttons */
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            transition: transform 0.3s ease;
+        }
+
+        /* Table row hover animation */
+        .table-row-hover:hover {
+            background-color: rgba(59, 130, 246, 0.1);
+            transition: background-color 0.3s ease;
+        }
+
+        /* Banner animation */
+        @keyframes slide-in {
+            0% { transform: translateY(-20px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        .banner-slide-in {
+            animation: slide-in 1s ease-out;
+        }
+
+        /* Banner styles */
+        .banner {
+            background: linear-gradient(to right, #dc2626, #3b82f6);
+            color: #ffffff;
+            border-radius: 20px;
+            text-align: center;
+            padding: 16px 0;
+            margin-bottom: 24px;
+        }
+        .banner h1 {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 0;
+        }
+        .banner p {
+            font-size: 18px;
+            margin: 8px 0 0;
+        }
+
+        /* Filters section */
+        .filters-section {
+            margin-bottom: 32px;
+            padding: 24px;
+            background-color: #f3f4f6;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .filters-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #b91c1c;
+            margin-bottom: 16px;
+        }
+        .filters-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+        @media (min-width: 768px) {
+            .filters-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        .filters-grid label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+        .filters-grid select,
+        .filters-grid input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .filters-grid select:focus,
+        .filters-grid input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+        }
+        .filters-section button {
+            margin-top: 16px;
+            padding: 8px 16px;
+            background-color: #3b82f6;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Table styles */
+        .table-section {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-collapse: collapse;
+        }
+        thead {
+            background-color: #dc2626;
+            color: #ffffff;
+        }
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+        }
+        tbody tr {
+            border-top: 1px solid #e5e7eb;
+        }
+        td {
+            padding: 12px 16px;
+            color: #374151;
+        }
+    </style>
+</head>
+<body>
+    <!-- Banner -->
+    <div class="banner banner-slide-in">
+        <h1>FireGuard Attendance Tracker</h1>
+        <p>Monitor Employee Attendance with Precision</p>
+    </div>
+
+    <div class="container">
+        <!-- Filters Section -->
+        <section class="filters-section animate-pulse-red-blue">
+            <h2>Filter Attendance Records</h2>
+            <div class="filters-grid">
+                <!-- Department Filter -->
+                <div>
+                    <label for="department">Department</label>
+                    <select id="department">
+                        <option value="all">All Departments</option>
+                        <option value="cleaning">Cleaning</option>
+                        <option value="watchman">Watchman</option>
+                        <option value="security">Security</option>
+                    </select>
+                </div>
+                <!-- Date Filter -->
+                <div>
+                    <label for="date">Date</label>
+                    <input type="date" id="date" value="2025-08-07">
+                </div>
+                <!-- Status Filter -->
+                <div>
+                    <label for="status">Status</label>
+                    <select id="status">
+                        <option value="all">All Statuses</option>
+                        <option value="present">Present</option>
+                        <option value="absent">Absent</option>
+                        <option value="late">Late</option>
+                    </select>
+                </div>
+                <!-- Shift Filter -->
+                <div>
+                    <label for="shift">Shift</label>
+                    <select id="shift">
+                        <option value="all">All Shifts</option>
+                        <option value="morning">Morning (6 AM - 2 PM)</option>
+                        <option value="day">Day (9 AM - 5 PM)</option>
+                        <option value="evening">Evening (2 PM - 10 PM)</option>
+                        <option value="night">Night (10 PM - 6 AM)</option>
+                    </select>
+                </div>
+            </div>
+            <button id="applyFilters" class="btn-hover">Apply Filters</button>
+        </section>
+
+        <!-- Attendance Table -->
+        <section class="table-section">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Shift</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Check-In Time</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTable"></tbody>
+            </table>
+        </section>
+    </div>
+
+    <script>
+        // Sample attendance data with updated names
+        const attendanceData = [
+            { name: 'Employee 1', department: 'Cleaning', shift: 'Morning', date: '2025-08-07', status: 'Present', checkIn: '06:00 AM' },
+            { name: 'Employee 2', department: 'Security', shift: 'Day', date: '2025-08-07', status: 'Late', checkIn: '09:45 AM' },
+            { name: 'Employee 3', department: 'Watchman', shift: 'Evening', date: '2025-08-07', status: 'Absent', checkIn: '-' },
+            { name: 'Employee 4', department: 'Cleaning', shift: 'Night', date: '2025-08-07', status: 'Present', checkIn: '10:00 PM' },
+            { name: 'Employee 5', department: 'Security', shift: 'Morning', date: '2025-08-06', status: 'Present', checkIn: '06:15 AM' },
+        ];
+
+        // Function to render table
+        function renderTable(data) {
+            const tableBody = document.getElementById('attendanceTable');
+            tableBody.innerHTML = '';
+            data.forEach(record => {
+                const row = document.createElement('tr');
+                row.className = 'table-row-hover';
+                row.innerHTML = `
+                    <td>${record.name}</td>
+                    <td>${record.department}</td>
+                    <td>${record.shift}</td>
+                    <td>${record.date}</td>
+                    <td>${record.status}</td>
+                    <td>${record.checkIn}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Function to filter data
+        function filterData() {
+            const department = document.getElementById('department').value;
+            const date = document.getElementById('date').value;
+            const status = document.getElementById('status').value;
+            const shift = document.getElementById('shift').value;
+
+            let filteredData = attendanceData;
+
+            if (department !== 'all') {
+                filteredData = filteredData.filter(record => record.department.toLowerCase() === department);
+            }
+            if (date) {
+                filteredData = filteredData.filter(record => record.date === date);
+            }
+            if (status !== 'all') {
+                filteredData = filteredData.filter(record => record.status.toLowerCase() === status);
+            }
+            if (shift !== 'all') {
+                filteredData = filteredData.filter(record => record.shift.toLowerCase() === shift);
+            }
+
+            renderTable(filteredData);
+        }
+
+        // Event listener for filter button
+        document.getElementById('applyFilters').addEventListener('click', filterData);
+
+        // Initial table render
+        renderTable(attendanceData);
+    </script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --primary-light: #A5A2FF;
+            --secondary: #4D44DB;
+            --success: #28A745;
+            --warning: #FFC107;
+            --danger: #DC3545;
+            --dark: #2D3748;
+            --light: #F8F9FA;
+            --gray: #6C757D;
+            --gray-light: #E9ECEF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+        }
+
+        body {
+            background: white;
+            color: var(--dark);
+        }
+
+        .container {
+            margin: 20px;
+        }
+
+        .banner {
+            background: radial-gradient(circle, #d6d4ff, #ffffff);
+            color: rgb(0, 0, 0);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .banner h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .banner p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .attendance-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .camera-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            margin: 1.5rem 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .camera-feed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #000;
+        }
+
+        .face-outline {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 240px;
+            border: 3px dashed rgba(255, 255, 255, 0.7);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            z-index: 10;
+            animation: glow 2s infinite;
+        }
+
+        .countdown-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 15;
+        }
+
+        .countdown-text {
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .countdown-number {
+            color: white;
+            font-size: 3rem;
+            font-weight: 700;
+            animation: pulse 1s infinite alternate;
+        }
+
+        .flash {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.9);
+            opacity: 0;
+            z-index: 20;
+        }
+
+        .employee-info {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--gray-light);
+            animation: fadeIn 1s ease-out;
+        }
+
+        .employee-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--dark);
+        }
+
+        .employee-id {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .status-message {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .status-success {
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.1) 0%, rgba(40, 167, 69, 0.2) 100%);
+            color: var(--success);
+            display: block;
+        }
+
+        .status-error {
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.1) 0%, rgba(220, 53, 69, 0.2) 100%);
+            color: var(--danger);
+            display: block;
+        }
+
+        .language-switcher {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .language-btn {
+            background: transparent;
+            border: 1px solid var(--gray-light);
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .language-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .language-btn:hover {
+            border-color: var(--primary);
+            background-color: white;
+            color: rgb(125, 1, 105);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 0 0 rgba(108, 99, 255, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(108, 99, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(108, 99, 255, 0); }
+        }
+
+        @keyframes flash {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0.5rem;
+            }
+            
+            .attendance-card {
+                padding: 1.5rem;
+            }
+            
+            .camera-container {
+                height: 250px;
+            }
+            
+            .face-outline {
+                width: 160px;
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="banner">
+            <h1 id="banner-title">Smart Attendance System</h1>
+            <p id="banner-subtitle">Automatic face recognition for easy check-in</p>
+        </div>
+
+        <div class="attendance-card">
+            <div class="camera-container">
+                <img src="https://images.pexels.com/photos/927022/pexels-photo-927022.jpeg" class="camera-feed" alt="Placeholder Image">
+                <div class="face-outline"></div>
+                <div class="countdown-overlay" id="countdownOverlay">
+                    <div class="countdown-text" id="countdownText">Auto capture in</div>
+                    <div class="countdown-number" id="countdownNumber">5</div>
+                </div>
+                <div class="flash" id="flash"></div>
+            </div>
+            
+            <div class="employee-info">
+                <div class="employee-name" id="employee-name">Employee</div>
+                <div class="employee-id" id="employee-id">ID: --------</div>
+            </div>
+            
+            <div class="status-message" id="statusMessage">
+                <i class="fas fa-check-circle"></i> <span id="status-text">Successfully recognized</span>
+            </div>
+            
+            <div class="language-switcher">
+                <button class="language-btn active" data-lang="en">English</button>
+                <button class="language-btn" data-lang="hi">हिंदी</button>
+                <button class="language-btn" data-lang="te">తెలుగు</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Language content
+        const translations = {
+            en: {
+                title: "Smart Attendance System",
+                subtitle: "Automatic face recognition for easy check-in",
+                countdownText: "Auto capture in",
+                employee: "Employee",
+                id: "ID",
+                success: "Successfully recognized",
+                error: "Face not recognized. Please try again."
+            },
+            hi: {
+                title: "स्मार्ट अटेंडेंस सिस्टम",
+                subtitle: "आसान चेक-इन के लिए स्वचालित चेहरा पहचान",
+                countdownText: "ऑटो कैप्चर",
+                employee: "कर्मचारी",
+                id: "आईडी",
+                success: "सफलतापूर्वक पहचाना गया",
+                error: "चेहरा पहचाना नहीं गया। कृपया पुनः प्रयास करें।"
+            },
+            te: {
+                title: "స్మార్ట్ హాజరు వ్యవస్థ",
+                subtitle: "సులభమైన చెక్-ఇన్ కోసం స్వయంచాలక ముఖ గుర్తింపు",
+                countdownText: "ఆటో క్యాప్చర్",
+                employee: "ఉద్యోగి",
+                id: "ఐడి",
+                success: "విజయవంతంగా గుర్తించబడింది",
+                error: "ముఖం గుర్తించబడలేదు. దయచేసి మళ్లీ ప్రయత్నించండి."
+            }
+        };
+
+        // Set current language
+        let currentLang = 'en';
+        
+        // Update all text elements based on current language
+        function updateLanguage() {
+            document.getElementById('banner-title').textContent = translations[currentLang].title;
+            document.getElementById('banner-subtitle').textContent = translations[currentLang].subtitle;
+            document.getElementById('countdownText').textContent = translations[currentLang].countdownText;
+            document.getElementById('employee-name').textContent = translations[currentLang].employee;
+            document.getElementById('employee-id').textContent = `${translations[currentLang].id}: --------`;
+            document.querySelector('#status-text').textContent = translations[currentLang].success;
+        }
+        
+        // Language switcher
+        document.querySelectorAll('.language-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.language-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentLang = this.dataset.lang;
+                updateLanguage();
+            });
+        });
+
+        // Countdown and auto-capture
+        let countdown = 5;
+        const countdownElement = document.getElementById('countdownNumber');
+        const countdownOverlay = document.getElementById('countdownOverlay');
+        const flash = document.getElementById('flash');
+        const statusMessage = document.getElementById('statusMessage');
+        
+        // Start countdown when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            countdownElement.textContent = countdown;
+            document.querySelector('.face-outline').style.display = "block";
+            
+            const timer = setInterval(() => {
+                countdown--;
+                countdownElement.textContent = countdown;
+                
+                if (countdown <= 0) {
+                    clearInterval(timer);
+                    countdownOverlay.style.display = 'none';
+                    captureImage();
+                }
+            }, 1000);
+        });
+        
+        // Simulate face capture
+        function captureImage() {
+            // Flash effect
+            flash.style.animation = 'flash 0.3s';
+            setTimeout(() => {
+                flash.style.animation = '';
+            }, 300);
+            
+            // Simulate face recognition after flash
+            setTimeout(() => {
+                // 90% chance of success for demo
+                const isSuccess = Math.random() > 0.1;
+                
+                if (isSuccess) {
+                    // Success - show employee info
+                    document.getElementById('employee-name').textContent = currentLang === 'en' ? "Ajay Kumar" : 
+                                                                        currentLang === 'hi' ? "अजय कुमार" : 
+                                                                        "అజయ్ కుమార్";
+                    document.getElementById('employee-id').textContent = `${translations[currentLang].id}: EMP2023456`;
+                    
+                    statusMessage.className = 'status-message status-success';
+                    document.querySelector('#status-text').textContent = translations[currentLang].success;
+                } else {
+                    // Error
+                    statusMessage.className = 'status-message status-error';
+                    document.querySelector('#status-text').textContent = translations[currentLang].error;
+                    
+                    // Restart countdown after 3 seconds if failed
+                    setTimeout(() => {
+                        countdown = 5;
+                        countdownOverlay.style.display = 'flex';
+                        countdownElement.textContent = countdown;
+                        
+                        const timer = setInterval(() => {
+                            countdown--;
+                            countdownElement.textContent = countdown;
+                            
+                            if (countdown <= 0) {
+                                clearInterval(timer);
+                                countdownOverlay.style.display = 'none';
+                                captureImage();
+                            }
+                        }, 1000);
+                    }, 3000);
+                }
+            }, 500);
+        }
+    </script>
+</body>
+</html>
